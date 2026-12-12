@@ -398,7 +398,7 @@ function reveal(lbl){if(isApi()){spReveal(lbl);return}if(!auto()||!trk)return;$(
 renderSrc();
 
 /* ---------- extraits en ligne (Deezer, iTunes en secours) ---------- */
-let WEB=[];const WTH=[['chart','Tubes du moment'],['années 80','Années 80'],['années 90','Années 90'],['années 2000','Années 2000'],['années 2010','Années 2010'],['variété française','Variété française'],['rap français','Rap français'],['disney','Disney'],['rock classique','Rock'],['dessins animés génériques','Génériques'],['summer hits','Tubes de l’été']];
+let WEB=[];const WTH=[['surprise','🎲 Surprise'],['chart','Tubes du moment'],['années 60','Années 60'],['années 70','Années 70'],['années 80','Années 80'],['années 90','Années 90'],['années 2000','Années 2000'],['années 2010','Années 2010'],['hits 2020','Années 2020'],['variété française','Variété française'],['chanson française classique','Chanson à texte'],['rap français','Rap français'],['pop internationale','Pop internationale'],['rock classique','Rock'],['hard rock','Hard rock'],['disco funk','Disco & funk'],['électro dance','Électro'],['reggae','Reggae'],['latino','Latino'],['afro zouk','Afro & zouk'],['k-pop','K-pop'],['disney','Disney'],['dessins animés génériques','Génériques'],['séries tv génériques','Séries TV'],['bandes originales films','Musiques de films'],['comédies musicales','Comédies musicales'],['chansons pour enfants','Chansons d’enfants'],['jazz','Jazz'],['musique classique célèbre','Classique'],['summer hits','Tubes de l’été'],['chansons de noël','Noël']];
 let wsel=new Set(store.get('bt_wsel',['années 80','années 90','années 2000']));
 function jsonp(url,param){return new Promise((res,rej)=>{const cb='cb'+Date.now()+(Math.random()*1e6|0),sc=document.createElement('script');let done=0;
 const end=()=>{done=1;try{delete window[cb]}catch(e){window[cb]=undefined}sc.remove()};window[cb]=d=>{end();res(d)};
@@ -409,10 +409,11 @@ const mapDz=a=>(a||[]).filter(t=>t&&t.preview&&t.readable!==false).map(t=>({u:t.
 async function itunes(term,n){const d=await jsonp('https://itunes.apple.com/search?country=FR&media=music&entity=song&limit='+(n||40)+'&term='+encodeURIComponent(term),'callback');
 return (d.results||[]).filter(t=>t.previewUrl).map(t=>({u:t.previewUrl,t:t.trackName,a:t.artistName,img:(t.artworkUrl100||'')}))}
 async function dzPlaylist(id){const d=await dz('/playlist/'+id+'/tracks?limit=100');return mapDz(d.data)}
+const rnd=n=>Math.random()*n|0;
 async function loadTheme(q){try{if(q==='chart'){const d=await dz('/chart/0/tracks?limit=100');return mapDz(d.data)}
-const pl=await dz('/search/playlist?q='+encodeURIComponent(q)+'&limit=5');const best=(pl.data||[]).sort((a,b)=>(b.nb_tracks||0)-(a.nb_tracks||0))[0];if(best)return await dzPlaylist(best.id);throw 0}
+const pl=await dz('/search/playlist?q='+encodeURIComponent(q)+'&limit=10');const good=(pl.data||[]).filter(x=>(x.nb_tracks||0)>=15);const pick2=shuffle(good.length?good:(pl.data||[])).slice(0,2);if(pick2.length){const lists=await Promise.all(pick2.map(x=>dzPlaylist(x.id).catch(()=>[])));return lists.flat()}throw 0}
 catch(e){return itunes(q==='chart'?'hits':q,50)}}
-async function loadArtist(a){try{const d=await dz('/search?q='+encodeURIComponent('artist:"'+a+'"')+'&limit=15');const r=mapDz(d.data);if(r.length)return r;throw 0}catch(e){return itunes(a,15)}}
+async function loadArtist(a){try{let d=await dz('/search?q='+encodeURIComponent('artist:"'+a+'"')+'&limit=25&index='+rnd(3)*10);if(!d.data||!d.data.length)d=await dz('/search?q='+encodeURIComponent('artist:"'+a+'"')+'&limit=25');const r=mapDz(d.data);if(r.length)return r;throw 0}catch(e){return itunes(a,15)}}
 function wMsg(t,c){const k=$('#wok');k.textContent=t;k.style.color=c||'var(--mut)'}
 function renderWeb(){$('#wchips').innerHTML=WTH.map(([q,l])=>`<button data-q="${q}" class="${wsel.has(q)?'on':''}">${l}</button>`).join('');
 if(!$('#wok').textContent)wMsg(WEB.length?`✓ ${WEB.length} extraits prêts`:'Choisis un ou plusieurs thèmes, puis charge les extraits.',WEB.length?'#1db954':'')}
@@ -422,12 +423,13 @@ $('#wpl').value=store.get('bt_wpl','');$('#wpl').oninput=e=>store.set('bt_wpl',e
 async function loadWeb(){const arts=$('#wart').value.split(/[,;]+/).map(x=>x.trim()).filter(Boolean),plm=$('#wpl').value.match(/playlist\/(\d+)/);
 if(!wsel.size&&!arts.length&&!plm){wMsg('Choisis au moins un thème, un artiste ou une playlist.','var(--pink)');SND.bad();return false}
 $('#wload').disabled=true;wMsg('Chargement des extraits…');
-const jobs=[...[...wsel].map(loadTheme),...arts.map(loadArtist),...(plm?[dzPlaylist(plm[1]).catch(()=>[])]:[])];
+const real=WTH.map(x=>x[0]).filter(q=>q!=='surprise');let themes=[...wsel].filter(q=>q!=='surprise');if(wsel.has('surprise'))themes=[...new Set([...themes,...shuffle(real.slice()).slice(0,3)])];if(wsel.has('surprise'))wMsg('🎲 Surprise : '+themes.map(q=>WTH.find(x=>x[0]===q)[1]).join(', ')+'…');
+const jobs=[...themes.map(loadTheme),...arts.map(loadArtist),...(plm?[dzPlaylist(plm[1]).catch(()=>[])]:[])];
 const res=await Promise.all(jobs.map(j=>j.catch(()=>[])));$('#wload').disabled=false;
 const seen=new Set();WEB=[];
-res.forEach(list=>shuffle(list.slice()).slice(0,40).forEach(t=>{const k=(t.t+'|'+t.a).toLowerCase().replace(/\s*\(.*?\)|\s*-\s*remaster.*$/g,'');if(t.u&&!seen.has(k)){seen.add(k);WEB.push(t)}}));
+res.forEach(list=>shuffle(list.slice()).slice(0,30).forEach(t=>{const k=(t.t+'|'+t.a).toLowerCase().replace(/\s*\(.*?\)|\s*-\s*remaster.*$/g,'');if(t.u&&!seen.has(k)){seen.add(k);WEB.push(t)}}));
 if(!WEB.length){wMsg('Impossible de charger des extraits. Vérifie ta connexion (le mode marche mieux sur la version en ligne du jeu).','var(--pink)');SND.bad();return false}
-wMsg(`✓ ${WEB.length} extraits prêts à être mélangés`,'#1db954');SND.ok();return true}
+wMsg(`✓ ${WEB.length} extraits prêts, tirés au hasard${wsel.has('surprise')?' ('+themes.map(q=>WTH.find(x=>x[0]===q)[1]).join(', ')+')':''}. Touche encore « Charger » pour un autre tirage.`,'#1db954');SND.ok();return true}
 $('#wload').onclick=loadWeb;
 renderWeb();
 AU.addEventListener('ended',()=>{if(!auto()||isApi()||!PT.live||PT.buzzed>=0)return;clearInterval(PT.timer);$('#rstate').textContent='Fin de l’extrait !';SND.bad();reveal();setTimeout(nextRound,2600)});
