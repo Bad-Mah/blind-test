@@ -58,6 +58,7 @@ main{max-width:560px;margin:0 auto;padding:12px 14px 30px}
 .mode b{display:block;font-family:Bungee;font-weight:400;font-size:21px;line-height:1.05}
 .mode span{font-weight:800;font-size:14px}
 .m1{background:linear-gradient(135deg,#ff7ab8,var(--pink))}.m2{background:linear-gradient(135deg,#7eeaff,var(--cyan))}
+.m3{background:linear-gradient(135deg,#fff08a,var(--yel))}
 .note{color:var(--mut);font-size:13px;text-align:center;margin-top:16px}
 .cta{width:100%;margin-top:16px;padding:15px;border-radius:20px;font-family:Bungee;font-size:21px;color:#14081f;background:linear-gradient(#fff07a,var(--yel) 55%,#e0a800);box-shadow:0 6px 0 #8a6400,0 12px 26px rgba(0,0,0,.45)}
 .cta:active{transform:translateY(4px);box-shadow:0 2px 0 #8a6400}
@@ -84,6 +85,7 @@ main{max-width:560px;margin:0 auto;padding:12px 14px 30px}
   <div class="eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div class="modes">
     <button class="mode m1" id="goParty"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M8 13a4 4 0 0 1 8 0M12 3v2"/></svg><div><b>Soirée buzzer</b><span>2 à 4 équipes. Tu lances ta playlist, l’appli gère buzzers, points et podium.</span></div></button>
+    <button class="mode m3" id="goSolo"><svg viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/></svg><div><b>Solo au micro</b><span>Seul face à la playlist : buzze, dis le titre ou l’artiste au micro. 3 vies, séries de bonus.</span></div></button>
     <button class="mode m2" id="goMelo"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><div><b>Devine la mélodie</b><span>L’appli joue 21 airs célèbres libres de droits. 10 manches, 4 choix, plus tu es rapide plus tu marques.</span></div></button>
   </div>
   <p class="note">Les mélodies intégrées sont des airs classiques et traditionnels du domaine public.</p>
@@ -191,7 +193,14 @@ main{max-width:560px;margin:0 auto;padding:12px 14px 30px}
 .ptbar i{display:block;height:100%;width:100%;background:var(--cyan);transform-origin:left}
 .ptbar.low i{background:var(--pink)}
 .buzz{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
-.buzz.n2{grid-template-columns:1fr}
+.buzz.n2{grid-template-columns:1fr}.buzz.n1{grid-template-columns:1fr}.buzz.n1 .bz{max-height:46vh;font-size:clamp(24px,8vw,34px)}
+.vz{display:grid;gap:8px;justify-items:center;width:min(100%,420px)}
+.vmic{display:flex;align-items:center;gap:8px;border-radius:999px;padding:10px 18px;font-family:Bungee;font-size:16px;background:#14081f;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.35)}
+.vmic svg{width:22px;height:22px}.vmic.rec{background:#d0102f;animation:vpul .5s infinite alternate}
+@keyframes vpul{to{transform:scale(1.06);box-shadow:0 0 0 8px rgba(255,255,255,.35)}}
+.vtxt{font-weight:800;font-size:15px;min-height:20px}
+.vres{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.vres span{border-radius:999px;padding:4px 12px;font-weight:900;background:rgba(0,0,0,.25)}.vres .y{background:#14081f;color:#a3e635}
+.hearts{color:#ff3d5a;letter-spacing:2px}.hearts i{font-style:normal;opacity:.25}
 .bz{aspect-ratio:1/1;max-height:38vh;width:100%;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.55) 0 10%,var(--c) 40%,color-mix(in srgb,var(--c) 55%,#000) 100%);box-shadow:0 10px 0 color-mix(in srgb,var(--c) 45%,#000),0 18px 30px rgba(0,0,0,.5);font-family:Bungee;font-size:clamp(16px,5vw,22px);color:#14081f;display:grid;place-items:center;padding:12px;text-align:center;justify-self:center;transition:transform .08s,filter .2s}
 .buzz.n2 .bz{max-height:26vh}
 .bz:active{transform:translateY(8px);box-shadow:0 2px 0 color-mix(in srgb,var(--c) 45%,#000)}
@@ -308,14 +317,15 @@ $('#homebtn').onclick=()=>{stopAll();show('home')};
 const TC=['#ff3d9a','#22d3ee','#facc15','#a3e635'];
 let cfg=store.get('bt_cfg',{n:2,names:['Les Rockeurs','Les Divas','Les Rappeurs','Les Crooners'],rounds:10,chrono:30});
 function renderSetup(){
-$('#tcount').innerHTML=[2,3,4].map(n=>`<button data-n="${n}" aria-pressed="${n===cfg.n}">${n} équipes</button>`).join('');
-$('#tnames').innerHTML=Array.from({length:cfg.n},(_,i)=>`<label><i style="background:${TC[i]}"></i><input data-i="${i}" maxlength="18" value="${esc(cfg.names[i]||'')}" placeholder="Équipe ${i+1}"></label>`).join('');
+$('#tcount').innerHTML=[1,2,3,4].map(n=>`<button data-n="${n}" aria-pressed="${n===cfg.n}">${n===1?'Solo':n+' équipes'}</button>`).join('');
+$('#tnames').innerHTML=Array.from({length:cfg.n},(_,i)=>`<label><i style="background:${TC[i]}"></i><input data-i="${i}" maxlength="18" value="${esc(cfg.n===1?(cfg.solo||''):(cfg.names[i]||''))}" placeholder="${cfg.n===1?'Ton prénom':'Équipe '+(i+1)}"></label>`).join('');
 $('#rcount').innerHTML=[10,15,20,0].map(n=>`<button data-r="${n}" aria-pressed="${n===cfg.rounds}">${n||'Sans fin'}</button>`).join('');
 $('#chrono').innerHTML=[[0,'Sans'],[20,'20 s'],[30,'30 s']].map(([v,l])=>`<button data-c="${v}" aria-pressed="${v===cfg.chrono}">${l}</button>`).join('')}
 $('#tcount').onclick=e=>{const b=e.target.closest('button');if(!b)return;cfg.n=+b.dataset.n;store.set('bt_cfg',cfg);renderSetup()};
 $('#rcount').onclick=e=>{const b=e.target.closest('button');if(!b)return;cfg.rounds=+b.dataset.r;store.set('bt_cfg',cfg);renderSetup()};
 $('#chrono').onclick=e=>{const b=e.target.closest('button');if(!b)return;cfg.chrono=+b.dataset.c;store.set('bt_cfg',cfg);renderSetup()};
-$('#tnames').oninput=e=>{const i=e.target.dataset.i;if(i==null)return;cfg.names[+i]=e.target.value;store.set('bt_cfg',cfg)};
+$('#tnames').oninput=e=>{const i=e.target.dataset.i;if(i==null)return;if(cfg.n===1)cfg.solo=e.target.value;else cfg.names[+i]=e.target.value;store.set('bt_cfg',cfg)};
+$('#goSolo').onclick=()=>{cfg.n=1;if(!cfg.rounds)cfg.rounds=0;store.set('bt_cfg',cfg);$('#goParty').click()};
 $('#goParty').onclick=()=>{unlock();renderSetup();renderPl();renderSrc();show('setup')};
 /* ---------- playlist Spotify (simple lien, sans connexion au compte) ---------- */
 const THEMES=[['Blind test','blind test'],['Années 80','tubes années 80'],['Années 2000','hits années 2000'],['Variété française','variété française'],['Disney','disney chansons'],['Rap FR','rap français hits'],['Génériques','génériques séries'],['Été','tubes de l\u2019été']];
@@ -434,35 +444,41 @@ $('#wload').onclick=loadWeb;
 renderWeb();
 AU.addEventListener('ended',()=>{if(!auto()||isApi()||!PT.live||PT.buzzed>=0)return;clearInterval(PT.timer);$('#rstate').textContent='Fin de l’extrait !';SND.bad();reveal();setTimeout(nextRound,2600)});
 const PT={teams:[],round:1,locked:[],buzzed:-1,timer:0,t0:0,cd:0,hist:[],queue:[]};
-async function startParty(){unlock();SP.started=false;if(cfg.src==='web'&&!WEB.length){if(!await loadWeb())return}if(cfg.src==='spapi'&&!SP.tok){spMsg('Connecte-toi d’abord à Spotify (ou choisis une autre source).',1);SND.bad();return}if(cfg.src==='file'&&!TR.length){$('#fok').textContent='Choisis d’abord tes musiques (ou passe en mode Spotify).';$('#fok').style.color='var(--pink)';SND.bad();return}PT.queue=[];PT.teams=Array.from({length:cfg.n},(_,i)=>({name:(cfg.names[i]||'').trim()||`Équipe ${i+1}`,c:TC[i],pts:0}));PT.round=1;PT.hist=[];newRound();show('party');SND.win()}
+async function startParty(){unlock();SP.started=false;if(cfg.src==='web'&&!WEB.length){if(!await loadWeb())return}if(cfg.src==='spapi'&&!SP.tok){spMsg('Connecte-toi d’abord à Spotify (ou choisis une autre source).',1);SND.bad();return}if(cfg.src==='file'&&!TR.length){$('#fok').textContent='Choisis d’abord tes musiques (ou passe en mode Spotify).';$('#fok').style.color='var(--pink)';SND.bad();return}PT.queue=[];PT.teams=Array.from({length:cfg.n},(_,i)=>({name:(cfg.n===1?(cfg.solo||'').trim()||'Toi':(cfg.names[i]||'').trim())||`Équipe ${i+1}`,c:TC[i],pts:0}));PT.solo=cfg.n===1;PT.lives=3;PT.streak=0;PT.best=0;PT.round=1;PT.hist=[];newRound();show('party');SND.win()}
 $('#startParty').onclick=startParty;
-function renderBoard(){$('#board').innerHTML=PT.teams.map(t=>`<div style="--c:${t.c}"><b>${t.pts}</b><small>${esc(t.name)}</small></div>`).join('')}
+function renderBoard(){if(PT.solo){const t=PT.teams[0];$('#board').innerHTML=`<div style="--c:${t.c}"><b>${t.pts}</b><small>points</small></div><div style="--c:#ff3d5a"><b class="hearts">${'♥'.repeat(Math.max(0,PT.lives))}<i>${'♥'.repeat(Math.max(0,3-PT.lives))}</i></b><small>vies</small></div><div style="--c:#facc15"><b>${PT.streak}</b><small>série${PT.streak>=3?' · x2':''}</small></div>`;return}$('#board').innerHTML=PT.teams.map(t=>`<div style="--c:${t.c}"><b>${t.pts}</b><small>${esc(t.name)}</small></div>`).join('')}
 function newRound(){PT.locked=[];PT.buzzed=-1;renderBoard();
 {const tot=(cfg.src==='file'||cfg.src==='web')&&auto()?(cfg.rounds?Math.min(cfg.rounds,LIST().length):LIST().length):cfg.rounds;$('#rlabel').textContent=tot?`Chanson ${PT.round} / ${tot}`:`Chanson ${PT.round}`;}$('#rstate').textContent=PT.round>1?'⏭ Morceau suivant, puis Top départ':'Lance la musique, puis Top départ';PT.live=false;$('#reveal').classList.remove('on');
 if(auto()){$('#gobtn').classList.remove('on');auPause();loadTrack();prep()}else $('#gobtn').classList.add('on');
-$('#buzz').className='buzz'+(PT.teams.length===2?' n2':'');
-$('#buzz').innerHTML=PT.teams.map((t,i)=>`<button class="bz" data-i="${i}" style="--c:${t.c}">${esc(t.name)}<small>touche ${i+1}</small></button>`).join('');
+$('#buzz').className='buzz'+(PT.teams.length===2?' n2':PT.teams.length===1?' n1':'');
+$('#buzz').innerHTML=PT.teams.map((t,i)=>`<button class="bz" data-i="${i}" style="--c:${t.c}">${PT.solo?'Je sais !':esc(t.name)}<small>${PT.solo?'puis dis la réponse':'touche '+(i+1)}</small></button>`).join('');
 clearInterval(PT.timer);$('#ptbar').hidden=!cfg.chrono;$('#ptfill').style.transform='scaleX(1)';$('#ptbar').classList.remove('low')}
 function goRound(){if(PT.live)return;PT.live=true;$('#gobtn').classList.remove('on');SND.beep();$('#rstate').textContent='Buzzez !';
 if(cfg.chrono){PT.t0=Date.now();let last=-1;PT.timer=setInterval(()=>{if(PT.buzzed>=0)return;const l=cfg.chrono-(Date.now()-PT.t0)/1000,s=Math.max(0,Math.ceil(l));
 $('#ptfill').style.transform=`scaleX(${Math.max(0,l/cfg.chrono)})`;$('#ptbar').classList.toggle('low',l<=5);if(s!==last){last=s;$('#rstate').textContent=`${s} s pour buzzer`;if(s<=5&&s>0)SND.beep()}
-if(l<=0){clearInterval(PT.timer);$('#rstate').textContent='Temps écoulé !';SND.bad();if(auto()){auPause();reveal()}setTimeout(nextRound,auto()?2600:1200)}},100)}}
+if(l<=0){clearInterval(PT.timer);$('#rstate').textContent='Temps écoulé !';SND.bad();if(auto()){auPause();reveal()}if(PT.solo)loseLife();setTimeout(nextRound,auto()?2600:1200)}},100)}}
 function doBuzz(i){if(!PT.live){if(auto())return;goRound()}if(PT.buzzed>=0||PT.locked.includes(i)||!$('#party').classList.contains('on'))return;PT.buzzed=i;PT.ps=Date.now();if(auto())auPause();const t=PT.teams[i];SND.buzz(i);vib([80,40,80]);
 const f=document.createElement('div');f.className='flash on';f.id='flash';f.style.setProperty('--c',t.c);
-f.innerHTML=`<p style="margin:0;font-weight:800">Buzz !</p><h2>${esc(t.name)}</h2><div class="cd" id="cd">5</div><p style="margin:0;font-weight:800">Le titre ? L’artiste ?</p><div class="jd"><button class="ok1" data-p="1">Titre trouvé  +1</button><button class="ok2" data-p="2">Titre + artiste  +2</button><button class="ko" data-p="0">Faux</button></div>`;
-document.body.appendChild(f);let c=5;PT.cd=setInterval(()=>{c--;const e=$('#cd');if(e)e.textContent=Math.max(0,c);if(c>0)SND.beep();if(c<=0)clearInterval(PT.cd)},1000);
+f.innerHTML=`<p style="margin:0;font-weight:800">Buzz !</p><h2>${esc(t.name)}</h2><div class="cd" id="cd">5</div><p style="margin:0;font-weight:800">Le titre ? L’artiste ?</p><div class="jd"><button class="ok1" data-p="1">Titre ou artiste  +1</button><button class="ok2" data-p="2">Titre + artiste  +2</button><button class="ko" data-p="0">Faux</button></div>`;
+document.body.appendChild(f);const vOn=voiceStart(f);let c=vOn?10:5;if(vOn)$('#cd').textContent=c;PT.cd=setInterval(()=>{c--;const e=$('#cd');if(e)e.textContent=Math.max(0,c);if(c>0)SND.beep();if(c<=0)clearInterval(PT.cd)},1000);
 f.querySelector('.jd').onclick=e=>{const b=e.target.closest('button');if(!b)return;judge(+b.dataset.p)}}
-function judge(p){clearInterval(PT.cd);const f=$('#flash');if(f)f.remove();const i=PT.buzzed,t=PT.teams[i];
+function judge(p){voiceStop();clearInterval(PT.cd);if(PT.solo&&p>0){PT.streak++;PT.best=Math.max(PT.best,PT.streak);if(PT.streak>=3)p*=2}const f=$('#flash');if(f)f.remove();const i=PT.buzzed,t=PT.teams[i];
 if(p>0){t.pts+=p;PT.hist.push({r:PT.round,t:t.name,p});SND.ok();vib(60);renderBoard();rain(2);$('#rstate').textContent=`+${p} pour ${t.name} !`;clearInterval(PT.timer);reveal('Bravo, c’était');setTimeout(nextRound,auto()?2600:1400)}
 else{PT.locked.push(i);PT.buzzed=-1;SND.bad();vib([60,40,60]);const b=$(`.bz[data-i="${i}"]`);if(b)b.disabled=true;$('#rstate').textContent=`${t.name} est bloquée pour cette chanson`;
-if(PT.locked.length>=PT.teams.length){clearInterval(PT.timer);reveal();setTimeout(nextRound,auto()?2600:1200)}else{PT.t0+=Date.now()-PT.ps;if(auto())auPlay()}}}
-function nextRound(){if(!$('#party').classList.contains('on'))return;if((cfg.rounds&&PT.round>=cfg.rounds)||((cfg.src==='file'||cfg.src==='web')&&auto()&&!PT.queue.length&&PT.round>=LIST().length)){partyEnd();return}PT.round++;newRound()}
+if(PT.locked.length>=PT.teams.length){clearInterval(PT.timer);reveal();if(PT.solo)loseLife();setTimeout(nextRound,auto()?2600:1200)}else{PT.t0+=Date.now()-PT.ps;if(auto())auPlay()}}}
+function nextRound(){if(!$('#party').classList.contains('on'))return;if(PT.solo&&PT.lives<=0){partyEnd();return}if((cfg.rounds&&PT.round>=cfg.rounds)||((cfg.src==='file'||cfg.src==='web')&&auto()&&!PT.queue.length&&PT.round>=LIST().length)){partyEnd();return}PT.round++;newRound()}
 $('#gobtn').onclick=goRound;
 $('#buzz').onclick=e=>{const b=e.target.closest('.bz');if(b)doBuzz(+b.dataset.i)};
 addEventListener('keydown',e=>{if($('#party').classList.contains('on')&&/^[1-4]$/.test(e.key)){const i=+e.key-1;if(i<PT.teams.length)doBuzz(i)}});
-$('#skip').onclick=()=>{if(PT.buzzed>=0)return;clearInterval(PT.timer);clearInterval(prepT);$('#prep').classList.remove('on');if(auto()){auPause();if(PT.live){reveal();setTimeout(nextRound,2200);return}}nextRound()};
+$('#skip').onclick=()=>{if(PT.buzzed>=0)return;clearInterval(PT.timer);clearInterval(prepT);$('#prep').classList.remove('on');if(auto()){auPause();if(PT.live){reveal();if(PT.solo)loseLife();setTimeout(nextRound,2200);return}}if(PT.solo&&PT.live)loseLife();nextRound()};
 $('#endParty').onclick=()=>{if(PT.buzzed>=0)return;partyEnd()};
-function partyEnd(){clearInterval(PT.timer);clearInterval(prepT);$('#prep').classList.remove('on');auPause();const rank=[...PT.teams].sort((a,b)=>b.pts-a.pts),top=rank[0],tie=rank[1]&&rank[1].pts===top.pts;
+function partyEnd(){clearInterval(PT.timer);clearInterval(prepT);$('#prep').classList.remove('on');auPause();voiceStop();
+if(PT.solo){const t=PT.teams[0],old=store.get('bt_solo_best',0),rec=t.pts>old&&t.pts>0;if(rec)store.set('bt_solo_best',t.pts);
+$('#endc').innerHTML=`<p style="margin:0">${PT.lives>0?'Partie terminée':'Plus de vies !'}</p><h2>${rec?'Nouveau record !':esc(t.name)}</h2>
+<div class="podium"><div style="--c:${t.c};height:150px"><b>${t.pts}</b><small>points</small></div></div>
+<p>${PT.round} chanson${PT.round>1?'s':''} · meilleure série : ${PT.best}</p><p>Record solo : ${Math.max(old,t.pts)} pts</p>
+<button class="cta" id="againP">Rejouer</button><button class="ghost" id="setupP">Changer la musique</button>`;
+show('end');SND.win();rain(rec?6:2);vib([60,40,150]);$('#againP').onclick=startParty;$('#setupP').onclick=()=>{renderSetup();show('setup')};return}const rank=[...PT.teams].sort((a,b)=>b.pts-a.pts),top=rank[0],tie=rank[1]&&rank[1].pts===top.pts;
 const order=[rank[1],rank[0],rank[2]].filter(Boolean),h={0:150,1:110,2:80};
 $('#endc').innerHTML=`<p style="margin:0">Fin de la soirée</p><h2>${tie?'Égalité au sommet !':esc(top.name)+' gagne !'}</h2>
 <div class="podium">${order.map(t=>{const k=rank.indexOf(t);return `<div style="--c:${t.c};height:${h[k]}px"><b>${t.pts}</b><small>${k+1}. ${esc(t.name)}</small></div>`}).join('')}</div>
@@ -534,7 +550,44 @@ $('#endc').innerHTML=`<p style="margin:0">Devine la mélodie</p><h2>${title}</h2
 <button class="cta" id="againM">Rejouer</button><button class="ghost" id="homeM">Accueil</button>`;
 show('end');SND.win();rain(M.ok>=7?6:2);$('#againM').onclick=meloStart;$('#homeM').onclick=()=>show('home')}
 
-function stopAll(){clearInterval(PT.timer);clearInterval(prepT);try{AU.pause()}catch(e){};$('#prep')&&$('#prep').classList.remove('on');clearInterval(PT.cd);const f=$('#flash');if(f)f.remove();clearInterval(M.timer);stopTune()}
+/* ================= Réponse au micro ================= */
+const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;let VR=null,VA=null,VT=0,VS=null;
+function loseLife(){PT.lives--;PT.streak=0;renderBoard();vib([80,40,80]);$('#rstate').textContent=PT.lives>0?`Une vie en moins : il en reste ${PT.lives}`:'Plus de vies !'}
+const vnorm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/œ/g,'oe').replace(/&/g,' et ').replace(/[’'`\-.]/g,' ').replace(/[^a-z0-9 ]/g,' ').trim().split(/\s+/).filter(Boolean);
+const vphon=w=>{const r=w.replace(/ph/g,'f').replace(/qu/g,'k').replace(/c(?=[eiy])/g,'s').replace(/c/g,'k').replace(/eau|au/g,'o').replace(/ai|ei/g,'e').replace(/y/g,'i').replace(/w/g,'v').replace(/h/g,'').replace(/(.)\1+/g,'$1');const t=r.length>2?r.replace(/[estxdp]+$/,''):r;return t||r};
+function vlev(a,b){const m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=m[0];m[0]=i;for(let j=1;j<=b.length;j++){const t=m[j];m[j]=Math.min(m[j]+1,m[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return m[b.length]}
+const ART=new Set(['le','la','les','l','un','une','des','the','a','de','du']);
+function vscore(T,E){if(!E.length||!T.length)return 0;const Es=E.map(vphon).join('');let best=0;
+for(let len=Math.max(1,E.length-1);len<=E.length+1;len++)for(let i=0;i+len<=T.length;i++){const S=T.slice(i,i+len).map(vphon).join('');best=Math.max(best,1-vlev(S,Es)/Math.max(S.length,Es.length))}
+return{best,thr:Es.length<=4?.86:Es.length<=8?.8:.72}}
+function variants(txt,artist){const base=String(txt||'').replace(/\(.*?\)|\[.*?\]/g,' ').replace(/\s[-–]\s.*$/,'').replace(/\b(feat|ft)\b.*$/i,'');let out=[];
+const parts=artist?base.split(/,|\/|&|\bfeat\.?|\bft\.?|\bet\b|\band\b|\bx\b/i):[base];
+for(const p of parts){const w=vnorm(p);if(!w.length)continue;out.push(w);const nw=w.filter((x,k)=>!(k===0&&ART.has(x)));if(nw.length&&nw.length<w.length)out.push(nw);if(artist&&w.length>=2&&w[w.length-1].length>=4)out.push([w[w.length-1]])}return out}
+function vmatch(said,vs){const T=vnorm(said);for(const E of vs){const r=vscore(T,E);if(r&&r.best>=r.thr)return true}return false}
+async function vAnswer(){if(isApi()){try{const c=await spApi('GET','/me/player/currently-playing');if(c&&c.item)return{t:c.item.name,a:(c.item.artists||[]).map(x=>x.name).join(', ')}}catch(e){}return null}return trk&&trk.t?{t:trk.t,a:trk.a||''}:null}
+const EN=new Set(['the','you','love','me','my','i','it','is','your','baby','don','t','in','of','on','to','we','be','all','are','with','what','this','night','girl','time','like','go','get']);
+function voiceStop(){if(VR){try{VR.abort()}catch(e){}VR=null}}
+function voiceStart(f){if(!SRC||!(auto()||isApi()))return false;VT=0;VS=null;VA=null;vAnswer().then(a=>{VA=a;if(!a){const z=f.querySelector('.vz');if(z)z.remove();voiceStop()}});
+const z=document.createElement('div');z.className='vz';z.innerHTML=`<button class="vmic" id="vmic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/></svg><span id="vml">J'écoute…</span></button><div class="vtxt" id="vtxt">Dis le titre et/ou l’artiste</div><div class="vres" id="vres"></div>`;
+f.insertBefore(z,f.querySelector('.jd'));z.querySelector('#vmic').onclick=()=>{if(VR){try{VR.stop()}catch(e){}}else vListen(f)};vListen(f);return true}
+function vListen(f){if(VR||!$('#flash'))return;let r;try{r=new SRC()}catch(e){return}VR=r;const en=VA&&vnorm(VA.t).filter(w=>EN.has(w)).length>=Math.max(1,vnorm(VA.t).length/2);
+r.lang=en?'en-US':'fr-FR';r.interimResults=true;r.maxAlternatives=5;r.continuous=false;let cands=[];
+const m=$('#vmic');if(m){m.classList.add('rec');$('#vml').textContent='J’écoute…'}
+r.onresult=e=>{let pre='',live='';for(let i=0;i<e.results.length;i++){live+=e.results[i][0].transcript+' ';if(i<e.results.length-1)pre+=e.results[i][0].transcript+' '}const x=$('#vtxt');if(x)x.textContent=`« ${live.trim()} »`;const last=e.results[e.results.length-1];if(last.isFinal){cands=[];for(let k=0;k<last.length;k++)cands.push(pre+last[k].transcript)}};
+r.onerror=e=>{const x=$('#vtxt');if(!x)return;if(e.error==='not-allowed'||e.error==='service-not-allowed')x.textContent='Autorise le micro pour ce site, ou juge avec les boutons';else if(e.error==='no-speech')x.textContent='Rien entendu : touche le micro pour réessayer'};
+r.onend=()=>{VR=null;const m=$('#vmic');if(m){m.classList.remove('rec');$('#vml').textContent='Réessayer'}if(cands.length)vJudge(cands)};
+try{r.start()}catch(e){VR=null}}
+function vJudge(cands){if(!$('#flash'))return;if(!VA){setTimeout(()=>vJudge(cands),300);return}VT++;
+const tv=variants(VA.t,false),av=variants(VA.a,true);let t=false,a=false,said=cands[0];
+let bs=-1;for(const c of cands){const tt=vmatch(c,tv),aa=!!(av.length&&vmatch(c,av)),sc=tt+aa;if(sc>bs){bs=sc;t=tt;a=aa;said=c}}
+const p=(t&&a)?2:(t||a)?1:0;$('#vtxt').textContent=`J’ai entendu : « ${said.trim()} »`;
+$('#vres').innerHTML=`<span class="${t?'y':''}">Titre ${t?'✓':'✗'}</span><span class="${a?'y':''}">Artiste ${a?'✓':'✗'}</span>`;
+clearInterval(PT.cd);const cd=$('#cd');if(cd)cd.textContent=p?'+'+p:'✗';
+if(p>0){SND.ok();setTimeout(()=>{if($('#flash'))judge(p)},1500)}
+else if(VT>=2){SND.bad();setTimeout(()=>{if($('#flash'))judge(0)},1500)}
+else{SND.bad();$('#vml').textContent='Encore un essai'}}
+
+function stopAll(){voiceStop();clearInterval(PT.timer);clearInterval(prepT);try{AU.pause()}catch(e){};$('#prep')&&$('#prep').classList.remove('on');clearInterval(PT.cd);const f=$('#flash');if(f)f.remove();clearInterval(M.timer);stopTune()}
 }
 </script>
 </body>
