@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+<script>try{var L=localStorage.getItem('jeux_lang'),M={"fr": "index.html", "en": "index-en.html", "de": "index-de.html", "ar": "index-ar.html"};if(L&&M[L]&&L!=='fr'&&!/[?&]stay/.test(location.search))location.replace(M[L])}catch(e){}</script>
+<style>.lgsw{display:inline-flex;gap:3px;background:rgba(0,0,0,.28);border-radius:999px;padding:3px;direction:ltr}.lgsw a{font:800 12px/1 system-ui,sans-serif;color:#fff;text-decoration:none;padding:7px 8px;border-radius:999px;min-width:30px;text-align:center;opacity:.75}.lgsw a.on{background:#fff;color:#1a0b2e;opacity:1}</style>
+<style>.lgrow{display:flex;justify-content:center;margin:4px 0 0}</style>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Blind Test Party</title>
@@ -78,6 +82,7 @@ main{max-width:560px;margin:0 auto;padding:12px 14px 30px}
 <div class="top" id="topbar"><button class="back" id="homebtn" hidden>‹ Accueil</button><button class="ib" id="mute" aria-label="Couper le son"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="wave" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button></div>
 
 <section id="home" class="scr on">
+  <div class="lgrow"><nav class="lgsw" aria-label="Langue / Language"><a href="index.html" class="on" lang="fr" title="Français" onclick="try{localStorage.setItem('jeux_lang','fr')}catch(e){}">FR</a><a href="index-en.html" class="" lang="en" title="English" onclick="try{localStorage.setItem('jeux_lang','en')}catch(e){}">EN</a><a href="index-de.html" class="" lang="de" title="Deutsch" onclick="try{localStorage.setItem('jeux_lang','de')}catch(e){}">DE</a><a href="index-ar.html" class="" lang="ar" title="العربية" onclick="try{localStorage.setItem('jeux_lang','ar')}catch(e){}">ع</a></nav></div>
   <div class="hero"><h1>Blind Test Party</h1><p>Le jeu musical de tes soirées : buzzers géants pour ta playlist, ou mélodies célèbres jouées par l’appli.</p></div>
   <svg class="disc" viewBox="0 0 240 240" aria-hidden="true">
     <g class="vin"><circle cx="120" cy="120" r="112" fill="#111"/><circle cx="120" cy="120" r="96" fill="none" stroke="#2b2b2b" stroke-width="2"/><circle cx="120" cy="120" r="80" fill="none" stroke="#2b2b2b" stroke-width="2"/><circle cx="120" cy="120" r="64" fill="none" stroke="#2b2b2b" stroke-width="2"/><path d="M60 70a80 80 0 0 1 50-30" stroke="#fff" stroke-opacity=".18" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="120" cy="120" r="40" fill="#ff3d9a"/><path d="M120 80a40 40 0 0 1 40 40h-40z" fill="#facc15"/><circle cx="120" cy="120" r="6" fill="#0d0b1e"/></g>
