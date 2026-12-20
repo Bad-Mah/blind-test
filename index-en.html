@@ -62,6 +62,12 @@ body:has(#party.on) main{height:100dvh;display:flex;flex-direction:column;paddin
  #melo.on .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 }
 </style>
+<style>.rsm{display:flex;gap:8px;max-width:560px;width:100%;margin:6px auto 12px;position:relative;z-index:5}
+.rsm-go{flex:1;border:0;border-radius:16px;padding:10px 14px;font:inherit;font-weight:900;font-size:17px;line-height:1.2;color:#2a1600;background:linear-gradient(#ffe27a,#ffb703);box-shadow:0 5px 0 #b77900;cursor:pointer;text-align:start;animation:rsmP 1.8s ease-in-out infinite}
+.rsm-go small{display:block;font-size:12.5px;font-weight:800;opacity:.75;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rsm-x{border:0;border-radius:14px;width:46px;flex:none;font-size:18px;background:#ffffff22;color:#fff;cursor:pointer}
+@keyframes rsmP{50%{transform:scale(1.015)}}
+</style>
 </head>
 <body>
 
@@ -642,6 +648,22 @@ else if(VT>=2){SND.bad();setTimeout(()=>{if($('#flash'))judge(0)},1500)}
 else{SND.bad();$('#vml').textContent='One more try'}}
 
 function stopAll(){voiceStop();clearInterval(PT.timer);clearInterval(prepT);try{AU.pause()}catch(e){};$('#prep')&&$('#prep').classList.remove('on');clearInterval(PT.cd);const f=$('#flash');if(f)f.remove();clearInterval(M.timer);stopTune()}
+function RSM(home,key,info,go){const L=(document.documentElement.lang||'fr').slice(0,2);const TX={fr:['Reprendre la partie','Supprimer la partie enregistrée'],en:['Resume game','Delete saved game'],de:['Spiel fortsetzen','Gespeichertes Spiel löschen'],ar:['استئناف الجولة','حذف الجولة المحفوظة']}[L]||['Reprendre la partie','Supprimer'];
+ const h=document.querySelector(home);if(!h)return()=>{};const bar=document.createElement('div');bar.className='rsm';h.prepend(bar);
+ function upd(){let o=null;try{o=JSON.parse(localStorage.getItem(key))}catch(e){}if(!o){bar.style.display='none';return}let t='';try{t=info(o)}catch(e){}
+  bar.style.display='';bar.innerHTML=`<button class="rsm-go" type="button">▶ ${TX[0]}<small></small></button><button class="rsm-x" type="button" aria-label="${TX[1]}" title="${TX[1]}">✕</button>`;bar.querySelector('small').textContent=t;
+  bar.querySelector('.rsm-go').onclick=()=>{bar.style.display='none';go(o)};bar.querySelector('.rsm-x').onclick=()=>{if(confirm(TX[1]+' ?')){localStorage.removeItem(key);upd()}}}
+ new MutationObserver(upd).observe(h,{attributes:true,attributeFilter:['class']});upd();return upd}
+const RSMclear=k=>{try{localStorage.removeItem(k)}catch(e){}},RSMsave=(k,o)=>{try{localStorage.setItem(k,JSON.stringify(o))}catch(e){}};
+
+/* ---------- partie enregistrée ---------- */
+const GK='bt_game';let gPend=null;
+const _nr=newRound,_pe=partyEnd,_sp2=startParty;
+newRound=function(){if(gPend){Object.assign(PT,gPend);gPend=null}const r=_nr.apply(this,arguments);try{RSMsave(GK,{teams:PT.teams,solo:PT.solo,lives:PT.lives,streak:PT.streak,best:PT.best,round:PT.round,hist:PT.hist,src:cfg.src})}catch(e){}return r};
+partyEnd=function(){RSMclear(GK);return _pe.apply(this,arguments)};
+RSM('#home',GK,o=>'#'+o.round+' · '+o.teams.map(t=>(o.solo?'':t.name+' ')+t.pts+' pts').join(' · '),async o=>{const k=o.src;delete o.src;gPend=o;try{await _sp2()}finally{if(gPend){gPend=null;try{show('setup')}catch(e){}}}});
+
+
 }
 </script>
 </body>
