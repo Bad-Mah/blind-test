@@ -32,6 +32,13 @@ h1,h2,h3,.disp{font-family:Bungee,Nunito,sans-serif;font-weight:400;line-height:
 button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px}
 button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* boutons du mode télé aux couleurs du jeu */
+#tvkHB #tvkHBt{display:flex;align-items:center;justify-content:flex-start;gap:14px;text-align:start;line-height:1.2;transition:transform .1s;width:100%;margin:12px 0 0;padding:16px;border-radius:24px;font-family:Bungee,sans-serif;font-weight:400;font-size:18px;color:#14081f;background:linear-gradient(135deg,#d9ff8a,#8fd61f);box-shadow:0 6px 0 rgba(0,0,0,.4),0 12px 24px rgba(0,0,0,.35)}
+#tvkHB #tvkHBt:active{transform:translateY(4px)}
+#tvkHB #tvkHBt svg{width:56px;flex:none}#tvkHB #tvkHBt small{display:block;opacity:1;margin-top:3px}
+#tvkHB small{font:800 14px/1.4 Nunito,system-ui,sans-serif}
+#tvkHB #tvkHBj{border-radius:24px;margin-top:12px;padding:15px;background:#1a1733;border:2px solid #a3e635;color:#d9ff8a}
+body .tvbtn{background:#1a1733;border:2px solid #a3e635}
 </style>
 <!--fitfix--><meta property="og:type" content="website"><meta property="og:title" content="Blind Test Party"><meta property="og:description" content="Das Musikspiel für Partys: riesige Buzzer, Melodien raten, Solo am Mikro."><meta property="og:url" content="https://bad-mah.github.io/blind-test/index-de.html"><meta property="og:image" content="https://bad-mah.github.io/blind-test/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="description" content="Das Musikspiel für Partys: riesige Buzzer, Melodien raten, Solo am Mikro."><style id="fitfix">
 
@@ -468,7 +475,7 @@ function pData(d){if(!C||!d)return;$('#tvkDot').classList.add('on');note('');
  TVK._pc.onMsg&&TVK._pc.onMsg(d)}
 TVK.vibrate=()=>{try{navigator.vibrate&&navigator.vibrate([80,60,160])}catch(e){}};
 TVK.homeButtons=function(anchor,onHost,onJoin){if(!anchor||$('#tvkHB'))return;const w=document.createElement('div');w.id='tvkHB';
- w.innerHTML=`<button class="tvk-home" id="tvkHBt">${TX.btn}<small>${TX.sub}</small></button><button class="tvk-home j" id="tvkHBj">${TX.join}</button>`;anchor.parentNode.insertBefore(w,anchor.nextSibling);
+ w.innerHTML=`<button class="tvk-home" id="tvkHBt"><svg viewBox="0 0 72 56" aria-hidden="true"><path d="M27 9L20 2M45 9l7-7" stroke="#14081f" stroke-width="3" stroke-linecap="round"/><rect x="8" y="9" width="56" height="38" rx="8" fill="#14081f"/><rect x="12" y="13" width="48" height="30" rx="5" fill="#fbf8ff"/><circle cx="36" cy="28" r="12" fill="#14081f"/><circle cx="36" cy="28" r="8" fill="none" stroke="#6b6390" stroke-width="1.500"/><circle cx="36" cy="28" r="4.500" fill="#ff3d9a"/><rect x="1" y="28" width="15" height="25" rx="4" fill="#ff3d9a" stroke="#14081f" stroke-width="2.500"/><circle cx="8.5" cy="41" r="4" fill="#14081f"/><rect x="56" y="28" width="15" height="25" rx="4" fill="#22d3ee" stroke="#14081f" stroke-width="2.500"/><circle cx="63.5" cy="41" r="4" fill="#14081f"/></svg><span>${TX.btn.replace(/^\S+\s/,'')}<small>${TX.sub}</small></span></button><button class="tvk-home j" id="tvkHBj">${TX.join.replace(/^\S+\s/,'')}</button>`;anchor.parentNode.insertBefore(w,anchor.nextSibling);
  $('#tvkHBt').onclick=onHost;$('#tvkHBj').onclick=onJoin};
 TVK.joinCode=()=>{const j=QS.get('join');return j?j.toUpperCase().slice(0,4):''};
 TVK.isPad=()=>!!C;
